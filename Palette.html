@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
+<title>Light Studio · Palette preview</title>
+<style>
+:root{color-scheme:dark;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#101113;color:#f4f5f7}
+*{box-sizing:border-box}
+body{margin:0;padding:42px 22px 32px}
+main{max-width:760px;margin:auto}
+header,.row,.stagefoot,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.eyebrow{letter-spacing:.15em;text-transform:uppercase;font-size:11px;font-weight:650;color:#a6a8b1}
+h1{margin:4px 0 0;font-size:clamp(27px,4vw,36px);font-weight:590;letter-spacing:-.045em;line-height:1.18}
+button{border:0;padding:10px 16px;border-radius:10px;font:inherit;font-weight:540;cursor:pointer;transition:background .15s}
+button:focus-visible,input:focus-visible,.chip:focus-within{outline:2px solid #eff2ff;outline-offset:4px}
+#save{background:#f5f5f6;color:#131418;white-space:nowrap;font-size:14px}#save:hover{background:#d7d9e0}
+.stage{margin:25px 0 16px;position:relative;overflow:hidden;isolation:isolate;border:1px solid #303137;background:#07080b;border-radius:21px;height:225px;padding:19px 23px;display:flex;flex-direction:column;justify-content:space-between}
+.stagehead{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#b5b6c1}
+.stagehead b{font-weight:540;color:#eff0f4}
+#strip{position:absolute;left:0;right:0;top:8%;width:100%;height:72%;pointer-events:none}
+.stagehead,.stagefoot{isolation:isolate}
+.tools{display:flex;align-items:center;gap:9px}
+#load{background:#212328;border:1px solid #33353b;font-size:14px;color:#f5f5f6}
+#load:hover{background:#303238}
+#effects{grid-template-columns:repeat(5,1fr)}
+#compat{margin-top:12px;font-size:13px;color:#bbc0cb}
+#err{color:#ffbf8f;font-size:14px;margin-top:9px}
+#err:empty{display:none}
+@media(max-width:550px){.tools{gap:6px}#load{padding:9px;font-size:13px}.presets#effects button{font-size:11px;padding:10px 0}.presets#effects{gap:0}}
+@media(max-width:395px){header{align-items:start;flex-direction:column;gap:10px}}
+.stagefoot{align-items:end;font-variant-numeric:tabular-nums}
+#hex{font:16px ui-monospace,Menlo,monospace;letter-spacing:.03em}
+#step{font-size:12px;color:#b8bac3;margin-top:6px}
+#toggle{font-size:14px;background:#ffffff17;color:#fff;min-width:98px}#toggle:hover{background:#ffffff25}
+#track{display:flex;gap:4px;position:absolute;inset:auto 22px 0;height:3px}
+#track span{flex:1;opacity:.13;background:#fff;border-radius:3px}#track .on{opacity:.95}
+.panel{background:#1a1b1f;border:1px solid #2b2c32;border-radius:20px;padding:23px}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px;background:#101114;border-radius:13px}
+.presets button{color:#b9bac4;background:transparent;padding:9px 3px;font-size:14px;border-radius:9px}
+.presets button:hover{color:white}.presets [aria-pressed=true]{background:#323339;color:white;box-shadow:0 1px 3px #0004}
+h2{font-size:15px;margin:0;font-weight:550}
+.hint,footer{font-size:13px;color:#a7a9b4}
+.row{margin:22px 0 13px}
+#chips{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.chip{position:relative;border-radius:13px;display:block;height:70px;box-shadow:inset 0 0 0 1px #ffffff17}
+.chip input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.chip.active{outline:2px solid #ebeef9;outline-offset:3px}
+.chip span{pointer-events:none;position:absolute;bottom:6px;left:6px;font:11px ui-monospace,Menlo,monospace;background:#0008;color:#fff;padding:4px 6px;border-radius:6px}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:34px;border-top:1px solid #ffffff15;margin-top:26px}
+.sliders label{display:flex;justify-content:space-between;margin:20px 0 12px;font-size:14px;font-weight:520}
+output{color:#c2c4ce;font-variant-numeric:tabular-nums}
+input[type=range]{margin:0;width:100%;accent-color:#dedfe6;cursor:pointer}
+footer{margin:19px 4px 0;flex-wrap:wrap;gap:8px}
+code{font:12px/1.65 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;color:#c9cbd3;user-select:all}
+@media(max-width:550px){body{padding:24px 14px}.stage{height:194px}.panel{padding:15px}.presets button{font-size:12px}.presets{gap:1px}#chips{gap:8px}.chip{height:53px;border-radius:9px}.sliders{grid-template-columns:1fr;gap:0}.hint{font-size:12px}.row{gap:6px;flex-wrap:wrap}#save{padding:10px 11px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#effects{grid-template-columns:repeat(7,minmax(0,1fr))}
+#presets{grid-template-columns:repeat(6,minmax(0,1fr))}
+#presets:has(#imported){grid-template-columns:repeat(7,minmax(0,1fr))}
+#frames,#big{background:#ffffff12;font-size:14px;color:#eff0f4}
+#frames:hover,#big:hover{background:#ffffff24}
+body.show .stage{position:fixed;inset:0;margin:0;width:100%;height:100%;border:0;border-radius:0;z-index:10;padding:36px}
+body.show{overflow:hidden}
+body.show #strip{height:auto;top:50%;transform:translateY(-50%)}
+@media(max-width:720px){#presets,#presets:has(#imported){grid-template-columns:repeat(3,1fr)}#effects{grid-template-columns:repeat(4,1fr)}header{align-items:start;flex-direction:column;gap:12px}#save,#load,#frames{padding:10px;font-size:13px}.tools{flex-wrap:wrap}.stage{padding:16px}.presets#effects button{font-size:13px}#big,#toggle{padding:9px;font-size:13px;min-width:63px}body.show .stage{padding:24px}}
+@media(max-width:380px){#save,#load,#frames{font-size:12px;padding:9px 7px}.tools{gap:5px}#big,#toggle{min-width:50px;font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="eyebrow">Independent LED designer</div><h1>Light Studio</h1></div><div class="tools"><input type="file" id="file" accept=".json,application/json" hidden><button id="load">Import</button><button id="frames" title="Export one loop as 60 RGB samples per frame">RGB frames ↓</button><button id="save">Save design ↓</button></div></header>
+<div role="alert" id="err"></div>
+<section class="stage" aria-label="Simulated light strip">
+<div class="stagehead"><b>Preview only</b><span id="duration"></span></div>
+<canvas id="strip" width="1080" height="220" aria-hidden="true"></canvas>
+<div class="stagefoot"><div><div id="hex"></div><div id="step"></div></div><div class="tools"><button id="big" title="Toggle presentation view">Expand</button><button id="toggle"></button></div></div>
+<div id="track" aria-hidden="true"></div>
+</section>
+<section class="panel" aria-label="Palette editor">
+<div class="presets" aria-label="Palettes" id="presets"></div>
+<div class="row"><h2>Color sequence</h2><span class="hint">Select a swatch to edit its color</span></div>
+<div id="chips"></div>
+<div class="row"><h2>Motion</h2><span class="hint">Spatial effects are preview only</span></div>
+<div class="presets" id="effects" aria-label="Motion"></div>
+<div id="compat"></div>
+<div class="sliders">
+<div><label for="brightness">Brightness <output id="brightnessLabel" for="brightness"></output></label><input id="brightness" type="range" min="5" max="35" value="20"></div>
+<div><label for="seconds">Time per color <output id="secondsLabel" for="seconds"></output></label><input id="seconds" type="range" min="1" max="8" value="2"></div>
+</div>
+</section>
+<footer><span>Paired LAN player · whole strip only</span><code>./lights run ~/Downloads/feit-palette.json</code></footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const palettes = {
+  'Double Orbit': ['#02d9fb','#006cff','#7855ff','#ff1e8a','#ff6f28','#ffca75'],
+  'Boiler Gold': ['#120c20','#392337','#995c0e','#ffb126','#ffe099','#fff7e2'],
+  Spectrum: ['#ff0000','#ffff00','#00ff00','#00ffff','#0000ff','#ff00ff'],
+  Sundown: ['#ffb238','#ff6327','#f73657','#c33588','#7036ba','#3736a9'],
+  Lagoon: ['#075afe','#008bdd','#00c7ce','#10e79f','#42beec','#4759fe'],
+  Nebula: ['#753cff','#a03bfd','#e148ce','#f884af','#cb74ff','#606bff']
+};
+const patterns={'Double Orbit':'orbit','Boiler Gold':'sparks',Spectrum:'wash',Sundown:'mirror',Lagoon:'aurora',Nebula:'comet'};
+const effectNames=['orbit','sparks','wash','chase','aurora','comet','mirror'];
+let chosen='Double Orbit', step=0, playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let phase=0, last=0, request=0, rgb=[];
+const canvas=$('strip'), ctx=canvas.getContext('2d');
+function mix(a,b,t){return a.map((v,i)=>v*(1-t)+b[i]*t)}
+function gradient(p){
+  const n=rgb.length, index=((p%n)+n)%n, lo=Math.floor(index);
+  return mix(rgb[lo],rgb[(lo+1)%n],index-lo);
+}
+function sample(x,p=phase){
+  const t=p/rgb.length, r=Math.abs(2*x-1);
+  const wave=Math.sin(2*Math.PI*(x*1.35-t)), tail=((t*2-x)%1+1)%1;
+  switch(patterns[chosen]){
+    case 'orbit': {
+      const center=0.5+0.43*Math.cos(t*2*Math.PI), other=1-center;
+      const a=gradient(1+Math.sin(2*Math.PI*t)), b=gradient(4+Math.cos(2*Math.PI*t));
+      const plume=(distance)=>Math.exp(-distance*distance*42)*.7+Math.exp(-distance*distance*900)*.6;
+      const left=plume(center-x), right=plume(other-x);
+      const flare=0.55*Math.exp(-Math.pow(center-other,2)*30-100*Math.pow(x-.5,2));
+      const background=gradient(p+2*x);
+      return a.map((v,j)=>Math.min(255,0.10*background[j]+v*left+b[j]*right+255*flare));
+    }
+    case 'sparks': {
+      const ember=.5+.5*Math.cos(2*Math.PI*(2*t-x));
+      const zone=Math.min(59,Math.floor(60*x)), seed=(Math.sin(zone*234.5)*314.272)%1;
+      const spark=Math.pow(.5+.5*Math.cos(2*Math.PI*(t*(2+zone%4)+seed)),12);
+      const trail=Math.pow(ember,5);
+      const heat=Math.min(1, .22+.12*ember+.47*trail+spark*(.23+.42*trail));
+      return gradient(heat*(rgb.length-1)).map(v=>v*(.4+.6*heat));
+    }
+    case 'chase': return gradient(x*rgb.length-p);
+    case 'aurora': return gradient(p+x*2.3+wave*0.69+0.32*Math.cos(x*13+t*4*Math.PI)).map(v=>v*(0.65+0.3*wave));
+    case 'mirror': return gradient(p-r*2.4).map(v=>v*(0.68+0.32*Math.cos(6*r-t*4*Math.PI)));
+    case 'comet': {
+      const head=Math.max(0,1-Math.min(tail,1-tail)*55);
+      return mix(gradient(p-tail*4).map(v=>v*(0.04+0.96*Math.exp(-tail*9))),[255,255,255],head*0.78);
+    }
+    default: return rgb[Math.floor(p)%rgb.length];
+  }
+}
+function paint(){
+  const power=Math.sqrt(Number($('brightness').value)/35);
+  const spectrum=ctx.createLinearGradient(80,0,1000,0);
+  for(let i=0;i<=96;i++){
+    const color=sample(i/96).map(v=>Math.round(v*power));
+    spectrum.addColorStop(i/96,'rgb('+color.join(',')+')');
+  }
+  ctx.clearRect(0,0,1080,220);
+  ctx.fillStyle=spectrum;
+  for(const [blur,alpha,height] of [[38,.54,64],[12,.75,20],[0,1,12]]){
+    ctx.filter=blur?'blur('+blur+'px)':'none';
+    ctx.globalAlpha=alpha;
+    ctx.beginPath();ctx.roundRect(80,110-height/2,920,height,height/2);ctx.fill();
+  }
+  ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.54;
+  for(let i=0;i<=60;i++){ctx.beginPath();ctx.arc(84+i*15.2,110,3.7,0,2*Math.PI);ctx.fill()}
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+}
+function animate(now){
+  if (!playing) return;
+  if(now-last>=40){
+    const delta=last?Math.min(now-last,200):0;
+    last=now;
+    phase=(phase+delta/(1000*Number($('seconds').value)))%rgb.length;
+    if(Math.floor(phase)!==step){step=Math.floor(phase);draw()}
+    else if(patterns[chosen]!=='wash')paint();
+  }
+  request=requestAnimationFrame(animate);
+}
+
+function palette() {
+  return {colors:palettes[chosen].slice(),brightness:Number($('brightness').value),seconds:Number($('seconds').value),effect:patterns[chosen]};
+}
+function draw() {
+  const {colors,brightness,seconds}=palette();
+  rgb=colors.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));
+  for(const el of $('effects').children)el.setAttribute('aria-pressed',String(el.dataset.effect===patterns[chosen]));
+  $('compat').textContent=patterns[chosen]==='wash'?'Wash changes the whole strip to one color at a time.':'Save design keeps the motion editable. RGB frames captures the full animation for a programmable strip.';
+  paint();
+  $('step').textContent='Color '+(step+1)+' of '+colors.length;
+  $('hex').textContent=colors[step].toUpperCase();
+  $('duration').textContent=(seconds*colors.length)+' s loop';
+  $('toggle').textContent=playing?'Ⅱ  Pause':'▶  Play';
+  $('secondsLabel').textContent=seconds+' s';
+  $('brightnessLabel').textContent=brightness+'%';
+  Array.from($('chips').children).forEach((el,i)=>{
+    el.style.backgroundColor=colors[i];
+    el.classList.toggle('active',i===step);
+    $('track').children[i].classList.toggle('on',i===step);
+  });
+}
+function schedule() {
+  cancelAnimationFrame(request);last=0;
+  if(playing)request=requestAnimationFrame(animate);
+}
+function select(name) {
+  chosen=name;step=0;phase=0;
+  $('chips').style.gridTemplateColumns='repeat('+Math.min(6,palettes[chosen].length)+',1fr)';
+  for(const el of $('presets').children) el.setAttribute('aria-pressed',String(el.textContent===name));
+  $('chips').replaceChildren(); $('track').replaceChildren();
+  palettes[name].forEach((color,i)=>{
+    const chip=document.createElement('label'), picker=document.createElement('input'), num=document.createElement('span');
+    chip.className='chip'; num.textContent=String(i+1).padStart(2,'0');
+    picker.type='color';picker.value=color;picker.setAttribute('aria-label','Edit color '+(i+1));
+    picker.onclick=()=>{playing=false;phase=step=i;draw();schedule()};
+    picker.oninput=()=>{palettes[name][i]=picker.value.toLowerCase();phase=step=i;draw()};
+    chip.append(num,picker);$('chips').append(chip);$('track').append(document.createElement('span'));
+  });
+  draw(); schedule();
+}
+for(const effect of effectNames){
+  const btn=document.createElement('button');btn.textContent=effect[0].toUpperCase()+effect.slice(1);
+  btn.dataset.effect=effect;btn.onclick=()=>{patterns[chosen]=effect;draw()};$('effects').append(btn);
+}
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const file=$('file').files[0]; if(!file)return;
+  $('file').value='';$('err').textContent='';
+  try{
+    if(file.size>2500000)throw Error();
+    const payload=JSON.parse(await file.text());
+    const {colors,brightness,seconds,effect='wash'}=payload.design||payload;
+    if(!Array.isArray(colors)||!colors.length||colors.length>32||
+       !colors.every(c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c))||
+       !Number.isInteger(brightness)||brightness<5||brightness>35||
+       !Number.isInteger(seconds)||seconds<1||seconds>8||!effectNames.includes(effect))throw Error();
+    palettes.Imported=colors.map(c=>c.toLowerCase()); patterns.Imported=effect;
+    if(!$('imported')){
+      const btn=document.createElement('button');btn.textContent='Imported';btn.id='imported';
+      btn.onclick=()=>select('Imported');$('presets').append(btn);
+    }
+    $('seconds').value=seconds;$('brightness').value=brightness;
+    select('Imported');
+  }catch{$('err').textContent='Could not open that design. Choose a valid Light Studio palette JSON file.'}
+};
+for(const name of Object.keys(palettes)){
+  const btn=document.createElement('button');btn.textContent=name;btn.onclick=()=>select(name);$('presets').append(btn);
+}
+$('toggle').onclick=()=>{playing=!playing;draw();schedule()};
+$('brightness').oninput=draw;
+$('seconds').oninput=()=>{draw();schedule()};
+$('save').onclick=()=>{
+  const link=document.createElement('a');
+  link.download='feit-palette.json';
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(palette(),null,2)+'\n'],{type:'application/json'}));
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+};
+function expand(){
+  const expanded=document.body.classList.toggle('show');
+  $('big').textContent=expanded?'Collapse':'Expand';
+  for(const element of document.querySelectorAll('header, .panel, footer'))element.inert=expanded;
+}
+$('big').onclick=expand;
+window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&document.body.classList.contains('show'))expand();
+});
+$('frames').onclick=()=>{
+  const design=palette(),fps=20,count=60;
+  const frameCount=design.colors.length*design.seconds*fps;
+  const frames=[];
+  for(let frame=0;frame<frameCount;frame++){
+    const pos=frame/(fps*design.seconds);
+    const row=[];
+    for(let i=0;i<count;i++){
+      const pixel=sample(i/(count-1),pos).map(c=>Math.round(c*design.brightness/100));
+      row.push(pixel.map(c=>c.toString(16).padStart(2,'0')).join(''));
+    }
+    frames.push(row.join(''));
+  }
+  const data={format:'rgb8-hex',fps,pixels:count,design,frames};
+  const a=document.createElement('a');a.download='light-studio-'+design.effect+'-rgb.json';
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+};
+select(chosen);
+</script>
+</body>
+</html>

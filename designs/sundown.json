@@ -1,0 +1,13 @@
+{
+  "colors": [
+    "#ffb238",
+    "#ff6327",
+    "#f73657",
+    "#c33588",
+    "#7036ba",
+    "#3736a9"
+  ],
+  "brightness": 20,
+  "seconds": 2,
+  "effect": "mirror"
+}

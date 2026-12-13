@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'self';base-uri 'none';form-action 'none'">
+<title>Light Studio · Live stick</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#101114;color:#f5f6fa}
+body{margin:0;padding:clamp(14px,3vh,30px) 22px}
+main{max-width:970px;margin:auto}
+header,.row,.transport,label,.status{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:22px}
+h1,h2,p{margin:0}
+h1{font-size:26px;letter-spacing:-.05em;font-weight:630}
+h2{font-size:26px;letter-spacing:-.04em;line-height:1.1}
+button{font:inherit;font-size:14px;font-weight:540;cursor:pointer;border:1px solid #ffffff10;border-radius:11px;background:#27292e;color:inherit;transition:background .17s}
+button:hover{background:#34363d}
+button:focus-visible,input:focus-visible,.swatch:focus-within{outline:2px solid #c1ddff;outline-offset:3px}
+button:disabled,fieldset:disabled{cursor:default;opacity:.55}
+#end{background:transparent;color:#bbbfc8;padding:8px 13px;border-color:#393c44}
+#end:hover{background:#432728;color:#ffc5c5}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tools button{font-size:13px;padding:8px 12px;flex:1}
+#resetColors{background:none;border:0;color:#bbc4d7;font-size:13px;padding:3px 0}
+#resetColors:hover{color:#fff;text-decoration:underline}
+#fileError{font-size:13px;color:#ffbca5;margin-top:9px}
+#fileError:empty{display:none}
+.engineRow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.engines{display:flex;gap:2px;background:#0f1014;padding:3px;border-radius:10px}
+.engines button{background:transparent;border:none;border-radius:7px;padding:6px 14px;font-size:13px;color:#aab0bb;min-width:72px}
+.engines button[aria-pressed=true]{color:#fff;background:#363941;box-shadow:0 1px 3px #0005}
+#engine{font-size:12px;color:#c3cbd5}
+#motionInfo{font-size:12px;color:#a8aebb;margin:9px 0 0}
+#reverse[aria-pressed=true]{background:#343e54;color:#e2ecff}
+[hidden]{display:none!important}
+#feature{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px}
+.showChoice{position:relative;overflow:hidden;display:flex;align-items:center;gap:11px;text-align:left;padding:11px 13px;border-radius:15px;--shine:#ffbe79;--edge:#784931;--glow:#653416;--base:#2c2019;background:radial-gradient(ellipse at 13% 130%,var(--glow),transparent 77%),var(--base);color:var(--shine);border:1px solid var(--edge)}
+#still{--shine:#ffddda;--edge:#733f4d;--glow:#692331;--base:#301b28}
+#stillAction{background:linear-gradient(120deg,#fc4651 0 35%,#fffcf0 35% 65%,#2aca85 65%);color:#222}
+#calibrate{padding:8px 13px}
+#calibrate[aria-pressed=true]{color:#ffdc86;border-color:#ffdc86}
+@media(max-width:470px){header{flex-wrap:wrap}#end,#calibrate{padding:6px 9px;font-size:12px}}
+#christmas{--shine:#99edb6;--edge:#28684a;--glow:#145632;--base:#142d26}
+#fireworks{--shine:#d9c0ff;--edge:#594976;--glow:#543379;--base:#241f36}
+.showChoice:hover,.showChoice[aria-pressed=true]{border-color:var(--shine);filter:brightness(1.1)}
+.showAction{flex:none;display:grid;place-items:center;width:30px;height:30px;font-size:13px;color:var(--base);background:var(--shine);border-radius:50%}
+.showTitle{display:block;font-size:16px;font-weight:640;letter-spacing:-.025em}
+.showClock{display:block;font-size:12px;color:#f0e9e1;font-variant-numeric:tabular-nums;font-weight:450;margin-top:1px}
+.progress{position:absolute;bottom:0;left:0;right:0;background:#100a074d;height:4px}
+.progress span{display:block;height:100%;background:var(--shine);transform-origin:left;box-shadow:0 0 8px var(--shine)}
+#pickPrompt{font-size:13px;margin:18px 0 10px;color:#b9bdc7}
+@media(max-width:450px){.showChoice{padding:10px 7px;gap:7px}.showTitle{font-size:14px}.showClock{font-size:11px}.showAction{height:22px;width:22px;font-size:10px}#feature{gap:6px}}
+.grid{display:grid;grid-template-columns:minmax(235px, .85fr) 1.65fr;gap:18px}
+.stage,fieldset{border-radius:24px;background:#191b20;border:1px solid #2c2d34;min-width:0;padding:24px;margin:0}
+.stage{display:flex;flex-direction:column;align-items:center;justify-content:space-between;position:relative;isolation:isolate;overflow:hidden;min-height:520px;background:radial-gradient(ellipse at 50% 45%,#1b1e25,#090a0d 80%)}
+.status{font-size:13px;gap:7px;color:#ced2dc;font-weight:500}
+.status:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dot,#9195a0);box-shadow:0 0 10px var(--dot,transparent)}
+#light{position:absolute;inset:8% 0 7%;width:100%;height:85%;pointer-events:none;mask-image:linear-gradient(transparent,black 4%,black 97%,transparent)}
+.wrap-note{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8b92a3}
+.note,.eyebrow{color:#9ea2ae;font-size:12px}
+.eyebrow{font-size:11px;letter-spacing:.14em;font-weight:650;text-transform:uppercase}
+#desc{font-size:14px;color:#b0b4c0;margin:8px 0 19px;min-height:2.8em}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.card{text-align:left;padding:10px 11px;font-size:13px;background:#212329}
+.card[aria-pressed=true]{border-color:#e8ebf4;background:#31333a}
+.band{height:7px;display:block;margin-bottom:7px;border-radius:5px}
+.row{margin:22px 0 11px;font-size:14px}
+#swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.swatch{position:relative;display:flex;justify-content:start;height:52px;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 1px #fff2}
+.swatch span{background:#0a0c11a6;padding:3px 7px;font:11px ui-monospace,Menlo,monospace;letter-spacing:.02em;border-radius:6px;margin:8px;color:white}
+.swatch input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:22px 0 20px;padding-top:18px;border-top:1px solid #ffffff12}
+.sliders label{font-size:14px}
+output{color:#bfc3cd;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:12px 0 0;accent-color:#e8eaf0;cursor:pointer}
+.transport button{padding:12px 5px;flex:1}
+#play{background:#eff1f7;color:#191a1e}
+#tour[aria-pressed=true]{background:#08493e;color:#b8ffee}#play:hover{background:#ccd3e2}
+#message{color:#ffbca5;font-size:14px;margin-top:14px}
+@media(max-width:780px){.grid{grid-template-columns:170px 1fr;gap:12px}.stage,fieldset{padding:17px}#cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:9px}.band{margin-bottom:6px}}
+@media(max-width:630px){body{padding:16px 12px}.grid{grid-template-columns:1fr}.stage{min-height:202px;align-items:start;justify-content:center;gap:10px}#light{inset:2% 0 2% auto;width:51%;height:96%}.stage .note{max-width:120px}.sliders{gap:18px}.swatch span{font-size:10px}.sliders label{gap:4px;font-size:13px}header{margin-bottom:14px}h1{font-size:22px}}
+@media(min-width:781px) and (max-height:820px){
+header{margin-bottom:13px}.stage,fieldset{padding:18px}.row{margin:13px 0 9px}.sliders{margin:14px 0 12px;padding-top:12px}
+#desc{margin:6px 0 10px;min-height:2.6em}.swatch{height:44px}#cards{gap:7px}
+.card{padding:8px 10px}.transport button{padding:9px 5px}.band{height:6px;margin-bottom:6px}.tools{margin-top:8px}
+}
+@media(max-width:890px){.showChoice{padding:10px 6px;justify-content:center;flex-direction:column;gap:3px;text-align:center}.showTitle{font-size:13px}.showClock{font-size:10px}.showAction{width:20px;height:20px;font-size:9px}#feature{gap:5px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="eyebrow">Feit Electric · Stick</div><h1>Light Studio</h1></div>
+<div class="row"><button id="calibrate" disabled aria-pressed="false">Calibrate wrap</button>
+<button id="end" disabled>Restore &amp; end</button></div></header>
+<div class="grid">
+<section class="stage" aria-label="Estimated placement of live colors along the two spirals">
+<div id="status" role="status" class="status">Connecting</div>
+<canvas id="light" width="390" height="637" aria-hidden="true"></canvas>
+<div class="note" id="frames">Waiting for frames</div>
+</section>
+<fieldset disabled id="panel" aria-label="Live lighting controls">
+<section id="feature" aria-label="Light shows">
+<button class="showChoice" id="showToggle" aria-pressed="false" aria-label="Play Afterburn">
+<span class="showAction" id="showAction">▶</span>
+<span><span class="showTitle">Afterburn</span><span class="showClock" id="showClock">4:00 · On strip</span></span>
+<span id="showProgress" class="progress" hidden><span id="showBar"></span></span>
+</button>
+<button class="showChoice" id="fireworks" aria-pressed="false" aria-label="Play Fireworks">
+<span class="showAction" id="fireAction">▶</span>
+<span><span class="showTitle">Fireworks</span><span class="showClock" id="fireClock">0:12 · On strip</span></span>
+<span id="fireProgress" class="progress" hidden><span id="fireBar"></span></span>
+</button>
+<button class="showChoice" id="christmas" aria-pressed="false" aria-label="Play Christmas">
+<span class="showAction" id="snowAction">▶</span>
+<span><span class="showTitle">Christmas</span><span class="showClock" id="snowClock">1:00 · On strip</span></span>
+<span id="snowProgress" class="progress" hidden><span id="snowBar"></span></span>
+</button>
+<button class="showChoice" id="still" aria-pressed="false" aria-label="Play Christmas Still">
+<span class="showAction" id="stillAction">▶</span>
+<span><span class="showTitle">Christmas Still</span><span class="showClock" id="stillClock">Red · Green · White</span></span>
+</button>
+</section>
+<div class="engineRow" id="engineRow">
+<div class="engines" role="group" aria-label="Animation source">
+<button id="native" aria-pressed="false">On strip</button>
+<button id="mac" aria-pressed="false">Mac</button>
+</div><span id="engine"></span>
+</div>
+<h2 id="name">Live patterns</h2><p id="desc"></p>
+<p id="pickPrompt" hidden>Choose a preset to leave the show</p>
+<div id="cards"></div>
+<div id="adjustments">
+<div class="row"><span>Pattern colors</span><button id="resetColors">Restore preset colors</button></div>
+<div id="swatches"></div>
+<div class="sliders">
+<div><label for="brightness">Brightness <output id="b"></output></label><input type="range" min="5" max="65" id="brightness"></div>
+<div><label for="speed">Speed <output id="s"></output></label><input type="range" min="50" max="200" id="speed"></div>
+</div>
+<div class="transport"><button id="tour" aria-pressed="false">Cycle chases</button><button id="reverse">Reverse</button><button id="play">Play</button></div>
+<p id="motionInfo"></p>
+<div class="tools">
+<button id="save" title="Save this pattern, colors, brightness and speed to a JSON file">Save palette</button>
+<button id="import">Import palette</button>
+<input id="file" type="file" accept=".json,application/json" hidden>
+</div>
+<p id="fileError" role="alert"></p>
+</div>
+</fieldset>
+</div>
+<p id="message" role="alert"></p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let token=location.hash.slice(1);
+history.replaceState(null,'','/');
+if(token)sessionStorage.setItem('studio',token);
+else token=sessionStorage.getItem('studio');
+let live,closed=false,busy=false,pending={},revision=0,reading=false;
+const valid=x=>typeof x==='string'&&/^#[a-f0-9]{6}$/i.test(x);
+const defaults=new Map();
+function paletteFrom(data,patterns){
+  if(!data||typeof data!=='object'||Array.isArray(data)||
+     Object.keys(data).sort().join(',')!=='brightness,colors,pattern,speed')return null;
+  const {pattern,colors,brightness,speed}=data;
+  if(!patterns.some(p=>p.id===pattern)||
+     !Array.isArray(colors)||colors.length!==3||!colors.every(valid)||
+     !Number.isInteger(brightness)||brightness<5||brightness>65||
+     !Number.isInteger(speed)||speed<50||speed>200)return null;
+  return {pattern,colors:colors.map(c=>c.toLowerCase()),brightness,speed};
+}
+
+// Project an interleaved pair of spirals onto the stick. The top turns in
+// IMG_4903 are noticeably closer together. This is an estimate of the pitch.
+const g=$('light').getContext('2d');
+g.setTransform($('light').width/600,0,0,$('light').height/980,0,0);
+const spirals=(()=>{
+  const paths=[];
+  const yAt=f=>928-872*(1.52*f-.52*f*f);
+  for(let run=0;run<2;run++){
+    for(let j=0;j<8;j++){
+      // Front half of each turn. The other half glows against the wall.
+      const line=[];
+      for(let k=0;k<=40;k++){
+        const f=(j+.03+run*.5+k/80)/8;
+        if(f>1)break;
+        const theta=Math.PI*k/40;
+        line.push([300-33*Math.cos(theta),yAt(f),Math.sin(theta)]);
+      }
+      const u=(j+.28+.5*run)/8;
+      const which=Math.min(3,Math.floor(4*u));
+      const zone=Math.min(9,Math.floor(10*u));
+      paths.push({line,y:yAt(u),index:run?7-which:which,zone:run?19-zone:zone});
+    }
+  }
+  return paths;
+})();
+function wrap(colors) {
+  g.clearRect(0,0,600,980);
+  for(const path of spirals){
+      const raw=colors[colors.length===20?path.zone:path.index];
+      const max=Math.max(...raw,1);
+      const rgb=raw.map(v=>Math.round(v*255/max));
+      const opacity=Math.pow(max/255,.53);
+      path.rgb=rgb;path.opacity=opacity;
+      const halo=g.createRadialGradient(306,path.y,0,306,path.y,215);
+      halo.addColorStop(0,'rgba('+rgb+','+opacity*.45+')');
+      halo.addColorStop(1,'rgba('+rgb+',0)');
+      g.fillStyle=halo;g.fillRect(91,path.y-215,430,430);
+  }
+  const body=g.createLinearGradient(267,0,333,0);
+  ['#17191f','#30333a','#21242d','#0e1016','#25272e'].forEach((c,i)=>body.addColorStop(i/4,c));
+  g.fillStyle=body;g.beginPath();g.roundRect(267,44,66,900,22);g.fill();
+  g.lineWidth=2;g.strokeStyle='#ffffff29';g.stroke();
+  g.lineCap='round';
+  for(const {line,rgb,opacity} of spirals){
+    if(!line.length)continue;
+    g.beginPath();line.forEach(([x,y])=>g.lineTo(x,y));
+    g.strokeStyle='#353842';g.lineWidth=11;g.stroke();
+    const tint='rgb('+rgb+')';
+    g.strokeStyle=tint;g.globalAlpha=Math.min(1,opacity*1.2);
+    g.lineWidth=7;g.shadowBlur=10;g.shadowColor=tint;g.stroke();g.shadowBlur=0;
+    for(let i=2;i<line.length;i+=6){
+      const [x,y,z]=line[i];
+      g.fillStyle='white';g.beginPath();g.ellipse(x,y,1.8+z*2,3.6,0,0,Math.PI*2);g.fill();
+    }
+    g.shadowBlur=0;g.globalAlpha=1;
+  }
+}
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let displayed=null,requestedFrame='',animation=0,painted='';
+function preview(frame,moving){
+  if(!Array.isArray(frame)||![8,20].includes(frame.length))return;
+  const safe=frame.map(c=>valid(c)?c:'#000000');
+  const key=safe.join('');
+  if(key===requestedFrame&&(moving||!animation))return;
+  requestedFrame=key;
+  cancelAnimationFrame(animation);animation=0;
+  const target=safe.map(hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)));
+  const start=performance.now(),origin=displayed;
+  let last=-Infinity;
+  function render(now){
+    const t=origin?.length===target.length&&moving&&!reduceMotion.matches?Math.min(1,Math.max(0,(now-start)/340)):1;
+    if(now-last>=46||t===1){
+      last=now;
+      displayed=t===1?target:target.map((rgb,i)=>rgb.map((v,j)=>Math.round(origin[i][j]*(1-t)+v*t)));
+      const signature=displayed.join();
+      if(painted!==signature){wrap(displayed);painted=signature}
+    }
+    animation=t<1?requestAnimationFrame(render):0;
+  }
+  render(start);
+}
+function status(text,color){
+  $('status').textContent=text;$('status').style.setProperty('--dot',color);
+}
+function labels(){
+  $('b').textContent=$('brightness').value+'%';
+  $('s').textContent=$('speed').value+'%';
+}
+const pickers=Array.from({length:3},(_,i)=>{
+  const el=document.createElement('label'),input=document.createElement('input');
+  el.className='swatch';input.type='color';input.setAttribute('aria-label','Color '+(i+1));
+  el.append(document.createElement('span'),input);$('swatches').append(el);
+  input.oninput=()=>{swatch(input);change({colors:pickers.map(p=>p.value)})};
+  return input;
+});
+function swatch(input){
+  input.parentNode.style.backgroundColor=input.value;
+  input.previousElementSibling.textContent=input.value.toUpperCase();
+}
+function clockText(seconds){
+  const t=Math.max(0,Math.floor(seconds));
+  return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+}
+function showPanel(show,selected){
+  const active=Boolean(show);
+  if(active&&timer)cycle(false);
+  const fire=show?.name==='Fireworks', calibration=show?.name==='Calibration';
+  $('adjustments').hidden=active;
+  $('engineRow').hidden=active&&!fire;
+  $('calibrate').disabled=false;
+  $('calibrate').textContent=calibration?'Stop calibration':'Calibrate wrap';
+  $('calibrate').setAttribute('aria-pressed',String(calibration));
+  if(fire){
+    const mac=show.source==='Mac';
+    $('native').disabled=false;
+    $('mac').setAttribute('aria-pressed',String(mac));
+    $('native').setAttribute('aria-pressed',String(!mac));
+    $('engine').textContent=mac?'Mac · Custom lift':'On strip · Scene changes';
+  }
+  $('pickPrompt').hidden=!active;
+  for(const [name,id,prefix,caption] of [
+    ['Afterburn','showToggle','show','4:00 · On strip'],
+    ['Fireworks','fireworks','fire','0:12 · On strip'],
+    ['Christmas','christmas','snow','1:00 · On strip'],
+    ['Christmas Still','still','still','Red · Green · White']
+  ]){
+    const running=show?.name===name;
+    $(id).disabled=false;
+    $(id).setAttribute('aria-pressed',String(running));
+    $(id).setAttribute('aria-label',(running?'Stop ':'Play ')+name);
+    $(prefix+'Action').textContent=running?'■':'▶';
+    if(id==='still'){
+      $('stillClock').textContent=running?'Holding · On strip':caption;
+      continue;
+    }
+    $(prefix+'Clock').textContent=running?clockText(show.elapsed)+' / '+clockText(show.duration):caption;
+    $(prefix+'Progress').hidden=!running;
+    if(running){
+      const fraction=Math.min(1,Math.max(0,show.elapsed/show.duration));
+      $(prefix+'Bar').style.transform='scaleX('+fraction+')';
+    }
+  }
+  const theme=show?.name==='Christmas'?'Candy cane chases, gold sparks and pine-green snowfall · On strip':
+    fire?'Launch, bloom and falling sparks · '+(show.source==='Mac'?'Mac live paint':'On strip'):
+    'Warm meteor chases, pulses and dark beats · On strip';
+  $('name').textContent=active?show.title:selected?.name||'Live patterns';
+  $('desc').textContent=calibration?'Record the full stick from amber to teal. Your previous lights will return automatically.':
+    show?.still?'Red and pine-green bands with warm white accents. The colors stay fixed.':
+    active?theme+' · Cue '+show.index+' of '+show.total+' · Loop '+show.lap:selected?.description||'';
+  $('pickPrompt').textContent=calibration?'One pass · 20 sections · About 35 seconds':'Select a preset to switch lights';
+}
+function draw(state){
+  live=state;
+  const selected=state.patterns.find(p=>p.id===state.pattern);
+  $('end').disabled=$('panel').disabled=false;
+  showPanel(state.show,selected);
+  if(!$('cards').children.length)for(const p of state.patterns){
+    const card=document.createElement('button'),band=document.createElement('span');
+    card.className='card';band.className='band';
+    card.append(band,document.createTextNode(p.name));card.onclick=()=>{cycle(false);change({pattern:p.id})};$('cards').append(card);
+  }
+  state.patterns.forEach((p,i)=>{
+    if(!defaults.has(p.id))defaults.set(p.id,[...p.colors]);
+    const card=$('cards').children[i],active=!state.show&&p.id===state.pattern;
+    card.setAttribute('aria-pressed',String(active));
+    const colors=(active?state.colors:p.colors).filter(valid);
+    card.firstChild.style.background='linear-gradient(105deg,'+colors.join(',')+')';
+  });
+  pickers.forEach((input,i)=>{if(valid(state.colors[i])&&input.value!==state.colors[i])input.value=state.colors[i];swatch(input)});
+  const sections=state.show?.sections;
+  const ribbon=sections?.map(rgb=>'#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join(''));
+  preview(ribbon||state.frame,!state.show?.still&&(state.show||state.playing)&&!state.error);
+  $('message').textContent=state.error||'';
+  if(state.show){
+    const fire=state.show.name==='Fireworks';
+    const scan=state.show.name==='Calibration', mac=state.show.source==='Mac';
+    $('frames').textContent=scan?'Measuring the wrap':mac?'Wrap estimate  ·  Mac live paint':'Wrap estimate  ·  On strip';
+    const text=scan?'Calibrating':state.show.still?'Christmas Still':'Playing '+state.show.name;
+    status(state.error?'Check strip':text,state.error?'#ff886f':fire?'#d9c0ff':state.show.name.startsWith('Christmas')?'#99edb6':'#ffc17c');
+    return;
+  }
+  for(const k of ['brightness','speed'])if(!$(k).matches(':active'))$(k).value=state[k];
+  labels();
+  $('play').textContent=state.playing?'Ⅱ  Pause':'▶  Play';
+  const trace=state.pattern==='map',native=state.native&&!trace;
+  $('native').disabled=trace||typeof state.native!=='boolean';
+  $('native').setAttribute('aria-pressed',String(Boolean(native)));
+  $('mac').setAttribute('aria-pressed',String(!native));
+  $('engine').textContent=state.engine||'Mac · Live paint';
+  $('motionInfo').textContent=trace?'Trace Wrap always runs on the Mac.':native?
+    'The strip animates your colors. Flip changes their order. Pause holds a still arrangement.':
+    'The Mac sends each frame. Reverse changes the direction of motion.';
+  $('reverse').textContent=native?'Flip colors':state.reverse?'↓  Reversed':'↑  Forward';
+  $('reverse').setAttribute('aria-pressed',String(state.reverse));
+  $('reverse').title=native?'Reverse palette order':'Reverse direction';
+  $('frames').textContent=native?'Motion estimate  ·  Hardware effect':'Wrap estimate  ·  Frame '+state.count;
+  status(state.error?'Check strip':state.playing?'Playing':'Paused',state.error?'#ff886f':state.playing?'#69dfb2':'#eabe75');
+}
+async function call(path,body){
+  const options={headers:{'X-Studio':token},cache:'no-store',signal:AbortSignal.timeout(6500)};
+  if(body){options.method='POST';options.headers['Content-Type']='application/json';options.body=JSON.stringify(body)}
+  const res=await fetch(path,options);
+  if(!res.ok)throw Error(res.status===403?'Open the original session link.':'The controller did not accept the request.');
+  if(!body)return res.json();
+}
+function failed(err){
+  status('Disconnected','#fa8774');$('calibrate').disabled=$('panel').disabled=true;
+  $('message').textContent=err.message;
+}
+async function poll(){
+  if(reading||busy||closed)return;
+  reading=true;
+  const check=revision;
+  try{const data=await call('/state');if(!closed&&check===revision)draw(data)}
+  catch(e){if(!closed&&check===revision)failed(e)}
+  finally{reading=false}
+}
+async function change(patch){
+  if(closed)return;
+  revision++;
+  const exclusive=['end','show','fireworks','macfire','christmas','still','calibrate','pattern'];
+  pending=exclusive.some(k=>k in patch||k in pending)?patch:{...pending,...patch};
+  if(busy)return;
+  busy=true;
+  try{
+    while(Object.keys(pending).length){
+      const data=pending;pending={};
+      await call('/control',data);
+      if(data.end){
+        closed=true;sessionStorage.removeItem('studio');token='';
+        status('Session ended','#9397a0');$('frames').textContent='';$('message').textContent='';
+        preview(Array(8).fill('#000000'),false);break;
+      }
+    }
+  }catch(e){pending={};failed(e);$('end').disabled=false}
+  finally{busy=false;poll()}
+}
+for(const k of ['brightness','speed'])$(k).oninput=()=>{labels();change({[k]:Number($(k).value)})};
+$('resetColors').onclick=()=>{
+  const colors=defaults.get(live.pattern);
+  if(colors?.length===3&&colors.every(valid))change({colors:[...colors]});
+};
+$('save').onclick=()=>{
+  const data=paletteFrom({pattern:live.pattern,colors:pickers.map(p=>p.value),
+    brightness:Number($('brightness').value),speed:Number($('speed').value)},live.patterns);
+  if(!data)return;
+  $('fileError').textContent='';
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}));
+  a.download='stick-'+String(data.pattern).replace(/[^a-z0-9_-]/gi,'-')+'.json';
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const file=$('file').files[0];
+  $('file').value='';
+  if(!file)return;
+  $('fileError').textContent='';
+  try{
+    if(file.size>4096)throw Error();
+    const data=paletteFrom(JSON.parse(await file.text()),live.patterns);
+    if(!data)throw Error();
+    if(!closed&&!live.show&&!$('panel').disabled){cycle(false);change(data)}
+  }catch{
+    $('fileError').textContent='Choose a valid palette JSON saved by this stick editor.';
+  }
+};
+let timer=null;
+function cycle(on){
+  clearInterval(timer);timer=null;
+  $('tour').textContent=on?'Stop cycle':'Cycle chases';
+  $('tour').setAttribute('aria-pressed',String(on));
+  if(!on)return;
+  const chases=['kingfisher','silk','ember','lilac','train','halo'];
+  function advance(){
+    if(closed||!live||live.error){cycle(false);return}
+    const index=chases.indexOf(live.pattern);
+    change({pattern:chases[(index+1)%chases.length]});
+  }
+  if(!chases.includes(live.pattern)||!live.playing)change({pattern:chases[0]});
+  timer=setInterval(advance,12000);
+}
+$('tour').onclick=()=>cycle(!timer);
+function chooseShow(key,name){
+  if($('showToggle').disabled||closed)return;
+  cycle(false);
+  $('showToggle').disabled=$('calibrate').disabled=$('still').disabled=$('fireworks').disabled=$('christmas').disabled=true;
+  change({[key]:live.show?.name!==name});
+}
+$('showToggle').onclick=()=>chooseShow('show','Afterburn');
+$('fireworks').onclick=()=>chooseShow('fireworks','Fireworks');
+$('christmas').onclick=()=>chooseShow('christmas','Christmas');
+$('still').onclick=()=>chooseShow('still','Christmas Still');
+$('calibrate').onclick=()=>chooseShow('calibrate','Calibration');
+function chooseEngine(native){
+  if(live.show?.name==='Fireworks'){
+    if(native===(live.show.source!=='Mac'))return;
+    change(native?{fireworks:true}:{macfire:true});
+  }else change({native});
+}
+$('native').onclick=()=>chooseEngine(true);
+$('mac').onclick=()=>chooseEngine(false);
+$('play').onclick=()=>{cycle(false);change({playing:!live.playing})};
+$('reverse').onclick=()=>change({reverse:!live.reverse});
+$('end').onclick=()=>{cycle(false);$('calibrate').disabled=$('end').disabled=$('panel').disabled=true;change({end:true})};
+if(token){poll();setInterval(poll,350)}else failed(Error('Open the original session link.'));
+</script>
+</body>
+</html>

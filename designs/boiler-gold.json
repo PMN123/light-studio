@@ -1,0 +1,13 @@
+{
+  "colors": [
+    "#120c20",
+    "#392337",
+    "#995c0e",
+    "#ffb126",
+    "#ffe099",
+    "#fff7e2"
+  ],
+  "brightness": 20,
+  "seconds": 2,
+  "effect": "sparks"
+}

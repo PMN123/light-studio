@@ -1,0 +1,13 @@
+{
+  "colors": [
+    "#02d9fb",
+    "#006cff",
+    "#7855ff",
+    "#ff1e8a",
+    "#ff6f28",
+    "#ffca75"
+  ],
+  "brightness": 20,
+  "seconds": 2,
+  "effect": "orbit"
+}

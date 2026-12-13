@@ -1,0 +1,13 @@
+{
+  "colors": [
+    "#753cff",
+    "#a03bfd",
+    "#e148ce",
+    "#f884af",
+    "#cb74ff",
+    "#606bff"
+  ],
+  "brightness": 20,
+  "seconds": 2,
+  "effect": "comet"
+}

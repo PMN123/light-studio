@@ -1,0 +1,13 @@
+{
+  "colors": [
+    "#075afe",
+    "#008bdd",
+    "#00c7ce",
+    "#10e79f",
+    "#42beec",
+    "#4759fe"
+  ],
+  "brightness": 20,
+  "seconds": 2,
+  "effect": "aurora"
+}
