@@ -5,6 +5,6 @@ case "${1:-}" in
     live) shift; exec "$here/.venv/bin/python" "$here/studio.py" "$@" ;;
     zones) shift; exec "$here/.venv/bin/python" "$here/zones.py" "$@" ;;
     capabilities) shift; exec "$here/.venv/bin/python" "$here/authorize.py" "$@" ;;
-    edit) exec /usr/bin/open "$here/Palette.html" ;;
+    edit) exec /usr/bin/open "$here/docs/index.html" ;;
 esac
 exec "$here/.venv/bin/python" "$here/player.py" "$@"

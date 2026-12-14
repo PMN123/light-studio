@@ -4,7 +4,7 @@ An LED palette editor and Python controller for a Feit FETAPE192/CONT strip. The
 
 ## Try it without lights
 
-Open [Palette.html](Palette.html) in your browser from a local copy. Pick a pattern, change its colors and speed, then export the design or its RGB frames. The editor works offline. Try the [Sundown palette](designs/sundown.json) or [Double Orbit](designs/double-orbit.json).
+[Open the palette editor](https://pmn123.github.io/light-studio/) or open [docs/index.html](docs/index.html) from a local copy. Pick a pattern, change its colors and speed, then export the design or its RGB frames. The editor works offline. Try the [Sundown palette](designs/sundown.json) or [Double Orbit](designs/double-orbit.json).
 
 To inspect exactly what the whole-strip player would send, use Python 3.12.
 
